@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import vm from 'node:vm';
+const context=vm.createContext({window:{},document:{addEventListener(){}},console});
+for(const name of ['content.js','vocabulary.js','daily.js','dialogues.js','studio.js'])vm.runInContext(await readFile(new URL(`../dist/${name}`,import.meta.url),'utf8'),context,{filename:name});
+const {POCO:D,PocoStudio:S}=context.window;
+const w=es=>D.words.find(w=>w.es===es);
+assert.equal(D.words.length,420);
+assert.equal(new Set(D.words.map(w=>w.es)).size,420,'No duplicate Spanish vocabulary');
+assert.equal(D.words[0].es,'café');
+assert.equal(D.words[59].es,'hambre','Old word IDs must be preserved');
+assert.equal(D.wordTopics.length,18);
+for(const word of D.words){assert.ok(word.es&&word.en&&word.example&&word.translation);assert.ok(D.wordTopics.some(t=>t.id===word.topic));}
+assert.equal(S.checkWord(w('café'),'el café','es').status,'correct');
+assert.equal(S.checkWord(w('café'),'cafe','es').status,'accent');
+assert.equal(S.checkWord(w('pequeño'),'pequeno','es').status,'different','ñ is a distinct letter');
+assert.equal(S.checkWord(w('habitación'),'room','en').status,'correct');
+assert.equal(S.checkWord(w('coche'),'carro','es').status,'correct');
+assert.equal(S.checkWord(w('móvil'),'phone','en').status,'correct');
+assert.equal(S.checkWord(w('camiseta'),'t shirt','en').status,'correct');
+assert.equal(S.checkWord(w('vivir'),'live','en').status,'correct');
+assert.equal(S.checkWord(w('leche'),'water','en').status,'different');
+assert.equal(S.checkWord(w('leche'),'  ','es').status,'empty');
+let totalTurns=0;
+for(const scene of D.dialogues){let slots={};for(const [index,step]of scene.steps.entries()){const match=S.matchReply(scene,index,step.example,slots);assert.ok(match,`${scene.id} step ${index+1} must recognize its example`);assert.ok(!/[{}]/.test(match.reply),`${scene.id} has an unfilled slot`);slots=match.slots;totalTurns++;}assert.equal(S.matchReply(scene,0,'zxqv unknown completely off topic'),null);}
+const coffee=D.dialogues.find(s=>s.id==='coffee-run');
+assert.equal(S.matchReply(coffee,0,'No quiero café, quiero té.').slots.drink,'té');
+assert.equal(S.matchReply(coffee,0,'Quiero té, no café.').slots.drink,'té');
+assert.equal(S.matchReply(coffee,0,'No quiero café.'),null);
+assert.equal(S.matchReply(coffee,0,'Un café sin leche.').slots.drink,'café sin leche');
+let order={};for(const [i,text]of ['Quiero agua.','Pequeña, por favor.','Para tomar aquí.','Una tostada.','En efectivo.'].entries()){const match=S.matchReply(coffee,i,text,order);assert.ok(match);order=match.slots;if(i===3)assert.match(match.reply,/3,50 euros/);}
+const appt=D.dialogues.find(s=>s.id==='appointment');let booking={};for(const [i,text]of ['Quiero reservar una cita.','Mañana.','A las cinco.','Me llamo Leo.','No puedo a esa hora.'].entries()){const match=S.matchReply(appt,i,text,booking);assert.ok(match);booking=match.slots;}assert.equal(booking.confirmed,false);
+assert.ok(S.writingNotes('Yo querer un café.').some(n=>n.title.includes('quiero')));
+assert.ok(S.writingNotes('Soy cansado.').some(n=>n.title.includes('Estoy')));
+assert.ok(S.writingNotes('Me gusta los libros.').length);
+assert.equal(S.writingNotes('Me gustan los libros.').length,0);
+const extras=S.validateExtras({customWords:[{id:'u_test',es:'hola',en:'hello'},{id:'u_test',es:'hola',en:'hello'}],writing:{records:42}});
+assert.equal(extras.customWords.length,1);
+assert.equal(extras.writing.records.length,0);
+assert.equal(S.validateExtras().wordMode,'es');
+console.log(`PASS · 420 words, 18 topics, ${D.dialogues.length} scenes, ${totalTurns} example turns; grading, aliases, accents, branching, negation and backup validation.`);
+const book=S.parseBook('Spanish,English\nla mochila,backpack\nmochila,bag\nel reloj\twatch\nmalformed\n"la carta","letter, menu"');
+assert.equal(book.rows.length,3);
+assert.equal(book.duplicates,1);
+assert.equal(book.bad[0],5);
+assert.equal(book.rows[2].en,'letter, menu');
+assert.equal(S.matchReply(coffee,1,'Pequeña, por favor.').slots.size,'pequeño');
+assert.ok(S.writingNotes('Yo querer una cafe.').length);

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="440" viewBox="0 0 1280 440" role="img" aria-label="Poco. Everyday Spanish, one small conversation at a time.">
+<rect width="1280" height="440" rx="24" fill="#f7f5ec"/><rect x="860" width="420" height="440" rx="24" fill="#e4ead7"/>
+<text x="74" y="142" font-family="Arial,sans-serif" font-size="100" font-weight="700" letter-spacing="-7" fill="#293329">poco<tspan fill="#bc5237">.</tspan></text>
+<text x="80" y="208" font-family="Arial,sans-serif" font-size="29" fill="#4f6244">A little Spanish, every day.</text>
+<text x="80" y="267" font-family="Arial,sans-serif" font-size="21" fill="#69765e">Remember a word. Write a reply. Keep going.</text>
+<rect x="80" y="318" width="185" height="42" rx="21" fill="#eddbc9"/><text x="108" y="346" font-family="Arial,sans-serif" font-size="17" fill="#885a3c">420 everyday words</text>
+<rect x="281" y="318" width="174" height="42" rx="21" fill="#e4ead7"/><text x="307" y="346" font-family="Arial,sans-serif" font-size="17" fill="#526644">8 dialogue scenes</text>
+<rect x="471" y="318" width="156" height="42" rx="21" fill="#e7e4ee"/><text x="498" y="346" font-family="Arial,sans-serif" font-size="17" fill="#665b7c">No API needed</text>
+<rect x="908" y="94" width="290" height="92" rx="20" fill="#fffdf5"/><text x="932" y="131" font-family="Arial,sans-serif" font-size="13" fill="#738468">LUCÍA</text><text x="932" y="163" font-family="Arial,sans-serif" font-size="21" fill="#374d2d">¿Qué quieres tomar?</text>
+<rect x="935" y="213" width="290" height="115" rx="20" fill="#bd553a"/><text x="960" y="249" font-family="Arial,sans-serif" font-size="13" fill="#f8d9c6">YOU</text><text x="960" y="282" font-family="Arial,sans-serif" font-size="21" fill="#fff8ed">Un café con leche,</text><text x="960" y="309" font-family="Arial,sans-serif" font-size="21" fill="#fff8ed">por favor.</text>
+</svg>
